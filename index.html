@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Surprise For You!</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    background: linear-gradient(135deg, #3c4eaa, #d9d1e9, #e3ded8);
+    color: #403d78;
+    overflow-x: hidden;
+    text-align: center;
+}
+
+.screen {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.screen.active {
+    display: flex;
+    animation: fadeIn 1s ease;
+}
+
+h1 {
+    color: #d45e91;
+    font-size: clamp(30px, 7vw, 48px);
+    margin-bottom: 18px;
+}
+
+p {
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+button {
+    border: none;
+    border-radius: 30px;
+    padding: 14px 27px;
+    background: #e982aa;
+    color: white;
+    font-size: 17px;
+    font-family: inherit;
+    cursor: pointer;
+    margin: 10px;
+    transition: transform .35s, background .3s;
+}
+
+button:hover {
+    background: #cc5e91;
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+    min-height: 80px;
+}
+
+#yesBtn {
+    background: #df6c9d;
+    transform: scale(1);
+}
+
+#noBtn {
+    background: #999;
+}
+
+#question {
+    font-size: 27px;
+    max-width: 500px;
+    margin-bottom: 20px;
+}
+
+.emoji {
+    font-size: 90px;
+    margin: 20px;
+}
+
+/* Balloons */
+
+.balloon {
+    position: fixed;
+    bottom: -130px;
+    font-size: 55px;
+    z-index: 3;
+    pointer-events: none;
+    animation: balloonUp 7s linear forwards;
+}
+
+@keyframes balloonUp {
+    to {
+        transform: translateY(-120vh) rotate(20deg);
+        opacity: 0;
+    }
+}
+
+/* Confetti */
+
+.confetti {
+    position: fixed;
+    top: -20px;
+    z-index: 10;
+    pointer-events: none;
+    animation: fall 4s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Cake */
+
+.cake {
+    font-size: 105px;
+    margin: 20px;
+    animation: cakePop 1s ease;
+}
+
+@keyframes cakePop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.candles {
+    display: flex;
+    justify-content: center;
+    gap: 19px;
+    margin-bottom: -8px;
+    position: relative;
+    z-index: 2;
+}
+
+.candle {
+    width: 10px;
+    height: 43px;
+    background: repeating-linear-gradient(
+        45deg, #fff, #fff 5px, #f2a3bd 5px, #f2a3bd 10px
+    );
+    border-radius: 4px;
+    position: relative;
+    visibility: hidden;
+}
+
+.candle.lit {
+    visibility: visible;
+}
+
+.flame {
+    position: absolute;
+    top: -19px;
+    left: -3px;
+    font-size: 17px;
+    opacity: 0;
+}
+
+.candle.lit .flame {
+    opacity: 1;
+    animation: flicker .5s infinite alternate;
+}
+
+.candle.out .flame {
+    opacity: 0;
+}
+
+@keyframes flicker {
+    from { transform: scale(1) rotate(-5deg); }
+    to { transform: scale(1.15) rotate(5deg); }
+}
+
+.message {
+    max-width: 520px;
+    line-height: 1.9;
+    font-size: 19px;
+    margin: 20px auto;
+}
+
+.big-message {
+    font-size: clamp(25px, 6vw, 38px);
+    color: #cc6092;
+    font-weight: bold;
+    margin: 20px;
+}
+
+.photo {
+    width: min(85vw, 340px);
+    height: 340px;
+    object-fit: cover;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px #a36e9766;
+    margin: 20px;
+    animation: photoPop 1s ease;
+}
+
+@keyframes photoPop {
+    from { transform: scale(.2) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+#musicStatus {
+    font-size: 14px;
+    margin-top: 8px;
+    color: #946d91;
+}
+
+.final-wish {
+    max-width: 500px;
+    line-height: 2;
+    margin: 20px;
+}
+
+.replay {
+    background: #9b77bb;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SCREEN 1: QUESTION -->
+
+<section class="screen active" id="screen1">
+
+    <h1>Hey, Birthday Girl!</h1>
+
+    <p id="question">
+        Do you agree with 'jo mera hai vo meri behen ka hai and jo meri behen ka hai voo uska hi hai? ' 
+    </p>
+
+    <div class="buttons">
+        <button id="yesBtn" onclick="startBirthday()">
+            YES! 💗
+        </button>
+
+        <button id="noBtn" onclick="sayNo()">
+            NO 🙄
+        </button>
+    </div>
+
+</section>
+
+
+<!-- SCREEN 2: BIRTHDAY REVEAL -->
+
+<section class="screen" id="screen2">
+
+    <div class="emoji">🎉🎈</div>
+
+    <h1>HAPPY BIRTHDAY!!!</h1>
+
+    <p>
+        Today is all about YOU! 
+        <br>
+        The world became a little more special
+        on this day.
+    </p>
+
+    <p style="margin-top:20px">
+        Wait... there's more! ✨
+    </p>
+
+</section>
+
+
+<!-- SCREEN 3: CAKE -->
+
+<section class="screen" id="screen3">
+
+    <h1>A Cake For You! 🎂</h1>
+
+    <p>Make a wish, birthday girl!</p>
+
+    <div class="cake-area">
+
+        <div class="candles">
+
+            <div class="candle" id="c1">
+                <span class="flame">🔥</span>
+            </div>
+
+            <div class="candle" id="c2">
+                <span class="flame">🔥</span>
+            </div>
+
+            <div class="candle" id="c3">
+                <span class="flame">🔥</span>
+            </div>
+
+            <div class="candle" id="c4">
+                <span class="flame">🔥</span>
+            </div>
+
+            <div class="candle" id="c5">
+                <span class="flame">🔥</span>
+            </div>
+
+        </div>
+
+        <div class="cake">🎂</div>
+
+    </div>
+
+    <p id="candleText">
+        Lighting your candles... 🕯️
+    </p>
+
+    <button id="wishBtn" style="display:none"
+        onclick="makeWish()">
+        Make Your Wish ✨
+    </button>
+
+</section>
+
+
+<!-- SCREEN 4: FUNNY MESSAGE -->
+
+<section class="screen" id="screen4">
+
+    <div class="emoji">😌</div>
+
+    <h1>Wait a minute...</h1>
+
+    <p class="big-message">
+        What wish do you need to fulfill
+        when you already have me?
+    </p>
+
+    <p style="font-size:22px">
+        I'm the best gift lol! 😂
+    </p>
+
+</section>
+
+
+<!-- SCREEN 5: JUST KIDDING -->
+
+<section class="screen" id="screen5">
+
+    <div class="emoji">😂</div>
+
+    <h1>JUST KIDDING!!</h1>
+
+    <p class="big-message">
+        you DESERVE
+        all the happiness in the world.
+    </p>
+
+    <p>Here's something special for you...</p>
+
+</section>
+
+
+<!-- SCREEN 6: PHOTO AND MUSIC -->
+
+<section class="screen" id="screen6">
+
+    <h1>US</h1>
+
+    <p>Some memories are simply priceless.</p>
+
+    <img
+        src="image.png"
+        alt="I Smile a lot more when I am with U. Love you lots meri Achu!"
+        class="photo"
+        onerror="this.style.display='none';
+        document.getElementById('photoError').style.display='block';"
+    >
+
+    <p id="photoError" style="display:none">
+        Add your photograph as us.jpg in the project folder.
+    </p>
+
+    <audio id="birthdaySong" src="song.mp3" loop></audio>
+
+    <button id="musicBtn" onclick="toggleMusic()">
+        ▶ Play Our Song 🎵
+    </button>
+
+    <p id="musicStatus">A little music for your special day. 
+        As a RETURN GIFT,
+        you can send me a video of you 
+        vibing to it hehe!
+    </p>
+
+    <button onclick="showFinal()">
+        One Last Thing... 
+    </button>
+
+</section>
+
+
+<!-- SCREEN 7: FINAL WISH -->
+
+<section class="screen" id="screen7">
+
+    <div class="emoji">🌷💗</div>
+
+    <h1>Happy Birthday, My Best Friend and my Love!</h1>
+
+    <div class="final-wish">
+
+        I hope this year brings you endless
+        happiness, beautiful memories,
+        exciting opportunities and everything
+        you've been wishing for.
+
+        <br><br>
+
+        Thank you for being a part of my life.
+        No matter how many years pass,
+        I hope we keep making memories,
+        laughing at stupid things and
+        being there for each other.
+
+        <br><br>
+
+        You deserve the absolute best.
+
+        <br><br>
+
+        <strong>Love you and remember i will always be there for u.. 💗</strong>
+
+    </div>
+
+    <button class="replay" onclick="replay()">
+        ↻ Replay Our Birthday Surprise
+    </button>
+
+</section>
+
+
+<script>
+
+// Change the name here if you want to personalise it.
+const birthdayGirl = "Birthday Girl";
+
+let noClicks = 0;
+let timers = [];
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const song = document.getElementById("birthdaySong");
+
+function later(callback, delay) {
+    const id = setTimeout(callback, delay);
+    timers.push(id);
+}
+
+function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+}
+
+function showScreen(number) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById("screen" + number)
+        .classList.add("active");
+}
+
+
+// NO BUTTON EFFECT
+
+function sayNo() {
+
+    noClicks++;
+
+    let yesSize = Math.min(1 + noClicks * 0.25, 3.5);
+    let noSize = Math.max(1 - noClicks * 0.13, 0.35);
+
+    yesBtn.style.transform = `scale(${yesSize})`;
+    noBtn.style.transform = `scale(${noSize})`;
+
+    const questions = [
+        "Are you sure? ",
+        "Think again! ",
+        "That wasn't the right answer!",
+        "You're really clicking NO?! 😂",
+        "JUST PRESS YES ALREADY!"
+    ];
+
+    document.getElementById("question").textContent =
+        questions[Math.min(noClicks - 1, questions.length - 1)];
+}
+
+
+// BALLOONS
+
+function launchBalloons() {
+
+    for (let i = 0; i < 20; i++) {
+
+        later(() => {
+
+            let balloon = document.createElement("div");
+
+            balloon.className = "balloon";
+
+            balloon.innerHTML = ["🎈", "✨"][
+                Math.floor(Math.random() * 2)
+            ];
+
+            balloon.style.left = Math.random() * 95 + "vw";
+
+            document.body.appendChild(balloon);
+
+            later(() => balloon.remove(), 7500);
+
+        }, i * 200);
+    }
+}
+
+
+// CONFETTI
+
+function launchConfetti() {
+
+    const symbols = [ "✨", "🎉","🟥","💙"];
+
+    for (let i = 0; i < 90; i++) {
+
+        let piece = document.createElement("div");
+
+        piece.className = "confetti";
+        piece.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
+
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.animationDuration =
+            (3 + Math.random() * 3) + "s";
+
+        piece.style.fontSize =
+            (12 + Math.random() * 18) + "px";
+
+        document.body.appendChild(piece);
+
+        later(() => piece.remove(), 6500);
+    }
+}
+
+
+// START BIRTHDAY
+
+function startBirthday() {
+
+    showScreen(2);
+
+    launchBalloons();
+    launchConfetti();
+
+    later(() => {
+        showScreen(3);
+        lightCandles();
+    }, 5000);
+}
+
+
+// LIGHT CANDLES ONE BY ONE
+
+function lightCandles() {
+
+    document.getElementById("candleText").textContent =
+        "Lighting your candles... 🕯️";
+
+    for (let i = 1; i <= 5; i++) {
+
+        later(() => {
+
+            document.getElementById("c" + i)
+                .classList.add("lit");
+
+        }, i * 1100);
+    }
+
+    later(() => {
+
+        document.getElementById("candleText").textContent =
+            "All candles are lit! Make a wish! 💗";
+
+        document.getElementById("wishBtn").style.display =
+            "inline-block";
+
+    }, 6500);
+}
+
+
+// MAKE A WISH AND BLOW OUT CANDLES
+
+function makeWish() {
+
+    document.getElementById("wishBtn").disabled = true;
+
+    for (let i = 1; i <= 5; i++) {
+
+        later(() => {
+
+            document.getElementById("c" + i)
+                .classList.add("out");
+
+        }, i * 200);
+    }
+
+    later(() => {
+        showScreen(4);
+    }, 1800);
+
+    later(() => {
+        showScreen(5);
+    }, 5500);
+
+    later(() => {
+        showScreen(6);
+
+        song.play().then(() => {
+            document.getElementById("musicBtn").textContent =
+                "❚❚ Pause Our Song 🎵";
+            document.getElementById("musicStatus").textContent =
+                "Now playing your special song 💗";
+        }).catch(() => {
+            document.getElementById("musicStatus").textContent =
+                "Tap Play Our Song to start the music.";
+        });
+
+    }, 8500);
+}
+
+
+// MUSIC CONTROL
+
+function toggleMusic() {
+
+    if (song.paused) {
+
+        song.play().then(() => {
+            document.getElementById("musicBtn").textContent =
+                "❚❚ Pause Our Song 🎵";
+            document.getElementById("musicStatus").textContent =
+                "Now playing your special song ";
+        }).catch(() => {
+            document.getElementById("musicStatus").textContent =
+                "Check that song.mp3 is in your project folder.";
+        });
+
+    } else {
+
+        song.pause();
+
+        document.getElementById("musicBtn").textContent =
+            "▶ Play Our Song 🎵";
+
+        document.getElementById("musicStatus").textContent =
+            "Music paused.";
+    }
+}
+
+
+// FINAL WISH
+
+function showFinal() {
+
+    showScreen(7);
+
+    launchConfetti();
+}
+
+
+// REPLAY EVERYTHING
+
+function replay() {
+
+    clearTimers();
+
+    song.pause();
+    song.currentTime = 0;
+
+    noClicks = 0;
+
+    yesBtn.style.transform = "scale(1)";
+    noBtn.style.transform = "scale(1)";
+
+    document.getElementById("wishBtn").style.display = "none";
+    document.getElementById("wishBtn").disabled = false;
+
+    document.getElementById("candleText").textContent =
+        "Lighting your candles... 🕯️";
+
+    for (let i = 1; i <= 5; i++) {
+
+        document.getElementById("c" + i)
+            .classList.remove("lit", "out");
+    }
+
+    document.getElementById("musicBtn").textContent =
+        "▶ Play Our Song 🎵";
+
+    document.getElementById("musicStatus").textContent =
+        "A little music for your special day.";
+
+    document.getElementById("question").textContent =
+        "Are you ready for a little surprise? ";
+
+    document.getElementById("photoError").style.display = "none";
+
+    document.querySelector(".photo").style.display = "block";
+
+    document.querySelectorAll(".balloon, .confetti")
+        .forEach(item => item.remove());
+
+    showScreen(1);
+}
+
+</script>
+
+</body>
+</html>
